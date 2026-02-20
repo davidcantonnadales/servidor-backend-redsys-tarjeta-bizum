@@ -1,0 +1,38 @@
+﻿@model RedsysRedirectData
+@{
+    ViewData["Title"] = "Redirigiendo a Redsys";
+}
+
+<div class="card shadow-sm mx-auto" style="max-width: 760px;">
+    <div class="card-body p-4">
+        <h1 class="h4 mb-3">Redirigiendo al TPV Redsys</h1>
+        <p class="text-secondary mb-3">
+            Se está enviando el formulario firmado a Redsys. Si no se redirige automáticamente, pulsa el botón.
+        </p>
+
+        <form id="redsys-payment-form" method="post" action="@Model.GatewayUrl">
+            <input type="hidden" name="Ds_SignatureVersion" value="@Model.SignatureVersion" />
+            <input type="hidden" name="Ds_MerchantParameters" value="@Model.MerchantParameters" />
+            <input type="hidden" name="Ds_Signature" value="@Model.Signature" />
+            <button type="submit" class="btn btn-primary">Ir a Redsys</button>
+        </form>
+
+        <details class="mt-3">
+            <summary>Ver datos técnicos enviados</summary>
+            <div class="small mt-2">
+                <div><strong>Gateway:</strong> <code>@Model.GatewayUrl</code></div>
+                <div><strong>Ds_SignatureVersion:</strong> <code>@Model.SignatureVersion</code></div>
+                <div><strong>Ds_MerchantParameters:</strong> <code>@Model.MerchantParameters</code></div>
+                <div><strong>Ds_Signature:</strong> <code>@Model.Signature</code></div>
+            </div>
+        </details>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        window.addEventListener("load", function () {
+            document.getElementById("redsys-payment-form").submit();
+        });
+    </script>
+}

@@ -1,0 +1,66 @@
+﻿@model PaymentResultViewModel
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="card shadow-sm mx-auto" style="max-width: 780px;">
+    <div class="card-body p-4">
+        <h1 class="h4 mb-3">@Model.Title</h1>
+
+        @if (Model.ValidationResult is null)
+        {
+            <div class="alert alert-secondary mb-0">
+                Redsys no devolvió parámetros firmados en esta redirección.
+                Revisa el endpoint de notificación online para confirmar el estado final.
+            </div>
+        }
+        else
+        {
+            var result = Model.ValidationResult;
+
+            <ul class="list-group mb-3">
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>Firma válida</span>
+                    <strong>@(result.IsSignatureValid ? "Sí" : "No")</strong>
+                </li>
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>Pedido</span>
+                    <code>@result.Order</code>
+                </li>
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>Respuesta Redsys</span>
+                    <code>@result.ResponseCode</code>
+                </li>
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>Autorizada</span>
+                    <strong>@(result.IsAuthorised ? "Sí" : "No")</strong>
+                </li>
+            </ul>
+
+            @if (result.IsSignatureValid && result.IsAuthorised)
+            {
+                <div class="alert alert-success">Pago autorizado.</div>
+            }
+            else if (!result.IsSignatureValid)
+            {
+                <div class="alert alert-danger">Firma inválida. No confíes en este resultado.</div>
+            }
+            else
+            {
+                <div class="alert alert-warning">Pago no autorizado.</div>
+            }
+
+            <details>
+                <summary>Ver payload descodificado</summary>
+                <div class="small mt-2">
+                    @foreach (var kv in result.Parameters.OrderBy(x => x.Key))
+                    {
+                        <div><strong>@kv.Key</strong>: <code>@kv.Value</code></div>
+                    }
+                </div>
+            </details>
+        }
+
+        <a class="btn btn-outline-primary mt-3" asp-controller="Home" asp-action="Index">Volver al checkout</a>
+    </div>
+</div>

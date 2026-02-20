@@ -1,0 +1,127 @@
+﻿@model CheckoutRequest
+@{
+    ViewData["Title"] = "Checkout Redsys";
+    var notifications = ViewBag.Notifications as IReadOnlyCollection<PaymentNotificationRecord> ?? Array.Empty<PaymentNotificationRecord>();
+}
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h3 mb-3">Checkout Redsys (.NET)</h1>
+                <p class="text-secondary mb-4">
+                    Demo real de redirección para pago con tarjeta y Bizum.
+                    El botón envía <code>Ds_MerchantParameters</code>, firma y redirige al TPV Redsys.
+                </p>
+
+                <div class="alert alert-warning">
+                    <strong>Importante:</strong> para recibir la notificación online de Redsys, configura
+                    <code>Redsys:NotificationBaseUrl</code> con una URL pública (ngrok o dominio real).
+                </div>
+
+                <form asp-controller="Payments" asp-action="Checkout" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label asp-for="AmountEuros" class="form-label"></label>
+                            <input asp-for="AmountEuros" class="form-control" type="number" step="0.01" min="0.01" />
+                            <span asp-validation-for="AmountEuros" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="Order" class="form-label"></label>
+                            <input asp-for="Order" class="form-control" />
+                            <span asp-validation-for="Order" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="ProductDescription" class="form-label"></label>
+                            <input asp-for="ProductDescription" class="form-control" />
+                            <span asp-validation-for="ProductDescription" class="text-danger"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="MerchantData" class="form-label"></label>
+                            <input asp-for="MerchantData" class="form-control" />
+                            <span asp-validation-for="MerchantData" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2 mt-4">
+                        <button class="btn btn-primary" type="submit" name="PaymentMethod" value="@CheckoutPaymentMethod.Card">
+                            Pagar con tarjeta
+                        </button>
+                        <button class="btn btn-success" type="submit" name="PaymentMethod" value="@CheckoutPaymentMethod.Bizum">
+                            Pagar con Bizum
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h5">Credenciales sandbox</h2>
+                <ul class="small mb-0">
+                    <li>FUC prueba: <code>999008881</code></li>
+                    <li>Terminal: <code>001</code></li>
+                    <li>Moneda EUR: <code>978</code></li>
+                    <li>Bizum test user: <code>000000034</code></li>
+                    <li>Bizum test password: <code>1111</code></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mt-3">
+            <div class="card-body">
+                <h2 class="h5">Últimas notificaciones</h2>
+                @if (notifications.Count == 0)
+                {
+                    <p class="text-secondary mb-0">Aún no se recibió ninguna notificación online.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Pedido</th>
+                                    <th>Resp</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            @foreach (var n in notifications)
+                            {
+                                <tr>
+                                    <td><code>@n.Order</code></td>
+                                    <td>@n.ResponseCode</td>
+                                    <td>
+                                        @if (n.IsSignatureValid && n.IsAuthorised)
+                                        {
+                                            <span class="badge text-bg-success">OK</span>
+                                        }
+                                        else if (!n.IsSignatureValid)
+                                        {
+                                            <span class="badge text-bg-danger">Firma KO</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge text-bg-warning">No autorizada</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
